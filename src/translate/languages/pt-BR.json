@@ -139,7 +139,7 @@
         "account": "Conectando a conta do WhatsApp",
         "useQr": "Conectar com o QR code",
         "copy": "Copiar código",
-        "hint": "O código troca sozinho a cada 45 segundos. Vale sempre o que está na tela.",
+        "hint": "Este código vale por cerca de 3 minutos.",
         "steps": {
           "open": "Abra o",
           "onPhone": "no seu celular.",

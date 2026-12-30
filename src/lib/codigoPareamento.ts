@@ -95,7 +95,7 @@ export async function gerarCodigoPareamento(acoes: AcoesPareamento, numero: stri
   return codigo;
 }
 
-/** Código em vigor (a Evolution troca a cada 45 s e o anterior deixa de valer). Nunca abre conexão nova. */
+/** Código em vigor: um por conexão, que o WhatsApp fecha em cerca de 3 min 30 s. Nunca abre conexão nova. */
 export async function lerCodigoAtual(acoes: Pick<AcoesPareamento, "estado" | "conectar">): Promise<string | null> {
   return (await acoes.estado()) === "connecting" ? acoes.conectar() : null;
 }

@@ -85,7 +85,7 @@ function DashboardInstance() {
     }
   }, [isOpen]);
 
-  // O código troca a cada 45 s e o anterior deixa de valer: mantém na tela o que está em vigor.
+  // O código vale enquanto a conexão estiver aberta (cerca de 3 min 30 s): acompanha e avisa quando expirar.
   const temCodigo = !!pairingCode;
   useEffect(() => {
     if (!temCodigo || !instance) return;
