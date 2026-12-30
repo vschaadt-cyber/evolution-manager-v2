@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { AcoesPareamento, FalhaPareamento, gerarCodigoPareamento, lerCodigoAtual, numeroPareamento, telefoneInternacional } from "./codigoPareamento";
+import { AcoesPareamento, codigoDaResposta, FalhaPareamento, gerarCodigoPareamento, lerCodigoAtual, numeroPareamento, telefoneInternacional } from "./codigoPareamento";
 
 /** Imita a Evolution 2.3.7: em "connecting" o número é ignorado; o código só sai de conexão aberta pelo número. */
 function evolutionFalsa(inicial: { estado: string; gravado: string; aberta?: "qr" | "numero"; codigo?: string }) {
@@ -77,4 +77,14 @@ test("telefoneInternacional: igual ao WhatsApp", () => {
   assert.equal(telefoneInternacional({ number: "47999991234", ownerJid: "554799991234@s.whatsapp.net" }), "+55 47 99999-1234");
   assert.equal(telefoneInternacional({ number: "", ownerJid: "554799991234@s.whatsapp.net" }), "+55 47 9999-1234");
   assert.equal(telefoneInternacional({}), null);
+});
+
+test("WhatsApp recusou (429): mostra o limite e não pede outro código em seguida", async () => {
+  assert.equal(codigoDaResposta({ pairingCode: "ABCD1234", pairingError: null }), "ABCD1234");
+  assert.equal(codigoDaResposta({ pairingCode: null }), null);
+  assert.throws(() => codigoDaResposta({ pairingCode: null, pairingError: "408" }), motivo("recusado"));
+  const { s, acoes } = evolutionFalsa({ estado: "connecting", gravado: "connecting", aberta: "numero" });
+  const recusada = { ...acoes, conectar: async () => codigoDaResposta({ pairingCode: null, pairingError: "429" }) };
+  await assert.rejects(gerarCodigoPareamento(recusada, "5547999991234"), motivo("limite"));
+  assert.equal(s.chamadas.includes("fechar"), false);
 });

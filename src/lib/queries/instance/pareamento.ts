@@ -1,6 +1,6 @@
 import { Instance } from "@/types/evolution.types";
 
-import { AcoesPareamento } from "@/lib/codigoPareamento";
+import { AcoesPareamento, codigoDaResposta } from "@/lib/codigoPareamento";
 
 import { api } from "../api";
 import { fetchInstance } from "./fetchInstance";
@@ -12,7 +12,7 @@ export function acoesPareamento(instancia: Pick<Instance, "id" | "name" | "token
   return {
     estado: async () => (await api.get(`/instance/connectionState/${nome}`, { headers })).data?.instance?.state,
     statusGravado: async () => (await fetchInstance({ instanceId: instancia.id }))?.connectionStatus,
-    conectar: async (numero) => (await api.get(`/instance/connect/${nome}`, { headers, params: { number: numero } })).data?.pairingCode ?? null,
+    conectar: async (numero) => codigoDaResposta((await api.get(`/instance/connect/${nome}`, { headers, params: { number: numero } })).data),
     fechar: async () => {
       await api.delete(`/instance/logout/${nome}`, { headers });
     },

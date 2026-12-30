@@ -17,19 +17,25 @@ export interface AcoesPareamento {
   estado: () => Promise<string | undefined>;
   /** Status gravado no banco da Evolution (GET /instance/fetchInstances). */
   statusGravado: () => Promise<string | undefined>;
-  /** GET /instance/connect; devolve o código de pareamento, se houver. */
+  /** GET /instance/connect; devolve o código, se houver, e lança FalhaPareamento se o WhatsApp recusou o pedido. */
   conectar: (numero?: string) => Promise<string | null>;
   /** DELETE /instance/logout: fecha a conexão e apaga só a sessão (mensagens e contatos ficam). */
   fechar: () => Promise<void>;
   esperar: (ms: number) => Promise<void>;
 }
 
-export type ErroPareamento = "semNumero" | "jaConectado" | "reconectando" | "naoFechou" | "semCodigo";
+export type ErroPareamento = "semNumero" | "jaConectado" | "reconectando" | "naoFechou" | "semCodigo" | "limite" | "recusado";
 
 export class FalhaPareamento extends Error {
   constructor(public motivo: ErroPareamento) {
     super(motivo);
   }
+}
+
+/** Resposta de GET /instance/connect. `pairingError` vem da imagem da VPS (`/docker/evolution/build-codigo`): 429 = pedidos demais. */
+export function codigoDaResposta(resposta: { pairingCode?: string | null; pairingError?: string | null } | null | undefined): string | null {
+  if (resposta?.pairingError) throw new FalhaPareamento(resposta.pairingError === "429" ? "limite" : "recusado");
+  return resposta?.pairingCode ?? null;
 }
 
 const comDdi = (digitos: string): string | null => {

@@ -160,6 +160,8 @@
           "jaConectado": "Este número já está conectado. Clique em “Atualizar”.",
           "reconectando": "Este número já está vinculado e está voltando sozinho. Aguarde um minuto e clique em “Atualizar”.",
           "naoFechou": "A tentativa de conexão anterior ainda não fechou. Espere alguns segundos e tente de novo.",
+          "limite": "O WhatsApp recusou: foram pedidos códigos demais para este número. Espere cerca de 1 hora antes de tentar de novo, ou use o QR Code.",
+          "recusado": "O WhatsApp não aceitou o pedido de código. Tente mais tarde ou use o QR Code.",
           "semCodigo": "O WhatsApp não devolveu o código. Espere um minuto e tente de novo, ou use o QR Code.",
           "geral": "Não deu para gerar o código. Tente de novo em alguns segundos ou use o QR Code."
         }
