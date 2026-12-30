@@ -21,14 +21,16 @@ export function ConexaoPorCodigo({ codigo, telefone, onUsarQr }: { codigo: strin
   const quadro = useRef<HTMLDivElement>(null);
 
   // Ctrl+C com o código na tela copia os 8 caracteres juntos, sem traço nem quebra de linha.
-  // Vale sem nada selecionado ou com a seleção dentro do código; fora disso, o navegador copia o normal.
+  // Vale sem nada selecionado, com a seleção dentro do código ou passando da borda sem pegar outro texto;
+  // fora disso, o navegador copia o normal. (Sem isto, cada quadradinho colava em uma linha.)
   useEffect(() => {
     const aoCopiar = (evento: ClipboardEvent) => {
       if (evento.target instanceof HTMLInputElement || evento.target instanceof HTMLTextAreaElement) return;
       const selecao = window.getSelection();
       const vazia = !selecao || selecao.isCollapsed;
       const noCodigo = !!quadro.current && !!selecao && quadro.current.contains(selecao.anchorNode) && quadro.current.contains(selecao.focusNode);
-      if (!evento.clipboardData || (!vazia && !noCodigo)) return;
+      const soCodigo = !!selecao && selecao.toString().replace(/[^A-Za-z0-9]/g, "") === codigo;
+      if (!evento.clipboardData || (!vazia && !noCodigo && !soCodigo)) return;
       evento.clipboardData.setData("text/plain", codigo);
       evento.preventDefault();
       toast.success("Copiado para a área de transferência");
