@@ -3,7 +3,7 @@
 // instância, que o Manager já tem; a chave nunca é exibida nem entra no detalhe.
 // Gravar é "melhor esforço": se falhar, a ação na Evolution segue e só o histórico fica sem o evento.
 
-const URL_FUNCAO = "https://mqbixvpyoqrofnmfadjd.supabase.co/functions/v1/evolution-painel-acesso";
+const URL_FUNCAO = "https://api.luminaresc.com.br/functions/v1/evolution-painel-acesso";
 const CHAVE_USUARIO_PAINEL = "gestao:painel-usuario";
 
 export type TipoEventoInstancia = "reinicio" | "desconexao" | "conexao";

@@ -3,7 +3,7 @@
 // Os dados vêm do Gestão, pela edge evolution-painel-acesso (ação diagnostico), que confere a chave global
 // da sessão do painel. Aqui ficam a chamada e as regras puras de texto, filtro e agrupamento (testadas).
 
-const URL_FUNCAO = "https://mqbixvpyoqrofnmfadjd.supabase.co/functions/v1/evolution-painel-acesso";
+const URL_FUNCAO = "https://api.luminaresc.com.br/functions/v1/evolution-painel-acesso";
 
 export type NivelLog = "erro" | "aviso" | "info" | "ok";
 
