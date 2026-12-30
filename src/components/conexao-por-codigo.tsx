@@ -1,6 +1,11 @@
-import { ChevronRight, EllipsisVertical, MessageCircle, Settings } from "lucide-react";
-import { ReactNode } from "react";
+import { ChevronRight, Copy, EllipsisVertical, MessageCircle, Settings } from "lucide-react";
+import { ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
+
+import { copyToClipboard } from "@/utils/copy-to-clipboard";
+
+import { Button } from "./ui/button";
 
 const Icone = ({ children, verde }: { children: ReactNode; verde?: boolean }) => (
   <span className={`mx-1 inline-flex h-6 w-6 items-center justify-center rounded-md align-middle ${verde ? "bg-emerald-600 text-white" : "border border-muted-foreground/60 text-muted-foreground"}`}>
@@ -12,6 +17,25 @@ const Icone = ({ children, verde }: { children: ReactNode; verde?: boolean }) =>
 export function ConexaoPorCodigo({ codigo, telefone, onUsarQr }: { codigo: string; telefone: string | null; onUsarQr: () => void }) {
   const { t } = useTranslation();
   const p = (chave: string) => t(`instance.dashboard.pairing.${chave}`);
+
+  const quadro = useRef<HTMLDivElement>(null);
+
+  // Ctrl+C com o código na tela copia os 8 caracteres juntos, sem traço nem quebra de linha.
+  // Vale sem nada selecionado ou com a seleção dentro do código; fora disso, o navegador copia o normal.
+  useEffect(() => {
+    const aoCopiar = (evento: ClipboardEvent) => {
+      if (evento.target instanceof HTMLInputElement || evento.target instanceof HTMLTextAreaElement) return;
+      const selecao = window.getSelection();
+      const vazia = !selecao || selecao.isCollapsed;
+      const noCodigo = !!quadro.current && !!selecao && quadro.current.contains(selecao.anchorNode) && quadro.current.contains(selecao.focusNode);
+      if (!evento.clipboardData || (!vazia && !noCodigo)) return;
+      evento.clipboardData.setData("text/plain", codigo);
+      evento.preventDefault();
+      toast.success("Copiado para a área de transferência");
+    };
+    document.addEventListener("copy", aoCopiar);
+    return () => document.removeEventListener("copy", aoCopiar);
+  }, [codigo]);
 
   const passos: ReactNode[] = [
     <>
@@ -50,7 +74,7 @@ export function ConexaoPorCodigo({ codigo, telefone, onUsarQr }: { codigo: strin
       )}
 
       <div className="mt-6 rounded-lg bg-muted px-2 py-6 text-center">
-        <div className="flex items-center justify-center gap-1 sm:gap-2" role="text" aria-label={codigo.split("").join(" ")}>
+        <div ref={quadro} className="flex items-center justify-center gap-1 sm:gap-2" role="text" aria-label={codigo.split("").join(" ")}>
           {codigo.split("").map((letra, index) => (
             <span key={index} className="contents">
               {index === 4 && <span className="text-2xl font-bold">-</span>}
@@ -58,6 +82,9 @@ export function ConexaoPorCodigo({ codigo, telefone, onUsarQr }: { codigo: strin
             </span>
           ))}
         </div>
+        <Button variant="outline" size="sm" className="mt-4 gap-2" onClick={() => copyToClipboard(codigo)}>
+          <Copy size={15} /> {p("copy")}
+        </Button>
         <p className="mt-3 text-xs text-muted-foreground">{p("hint")}</p>
       </div>
 
