@@ -113,8 +113,7 @@
           "title": "Scaneie o QR Code com o WhatsApp"
         },
         "pairingCode": {
-          "label": "Gerar Código de Pareamento",
-          "title": "Faça o pareamento com o WhatsApp"
+          "label": "Gerar Código de Pareamento"
         },
         "restart": "Reiniciar",
         "disconnect": "Desconectar"
@@ -135,6 +134,21 @@
       "newQr": "Gerar novo QR Code",
       "qrExpires": "O QR Code expira em cerca de 1 minuto. Se expirar, gere outro.",
       "qrPlaceholder": "Clique em “Gerar QR Code” para conectar",
+      "pairing": {
+        "title": "Digite este código no celular",
+        "hint": "O código troca sozinho a cada 45 segundos. Vale sempre o que está na tela.",
+        "step4": "Toque em Conectar com número de telefone",
+        "step5": "Digite no celular o código ao lado",
+        "expired": "O código expirou. Clique em “Gerar Código de Pareamento” para gerar outro.",
+        "error": {
+          "semNumero": "Este número está sem telefone no cadastro. Use o QR Code.",
+          "jaConectado": "Este número já está conectado. Clique em “Atualizar”.",
+          "reconectando": "Este número já está vinculado e está voltando sozinho. Aguarde um minuto e clique em “Atualizar”.",
+          "naoFechou": "A tentativa de conexão anterior ainda não fechou. Espere alguns segundos e tente de novo.",
+          "semCodigo": "O WhatsApp não devolveu o código. Espere um minuto e tente de novo, ou use o QR Code.",
+          "geral": "Não deu para gerar o código. Tente de novo em alguns segundos ou use o QR Code."
+        }
+      },
       "steps": {
         "1": "Abra o WhatsApp no celular",
         "2": "Toque em Configurações > Aparelhos conectados",

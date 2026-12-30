@@ -16,9 +16,11 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useInstance } from "@/contexts/InstanceContext";
 import { useReinicios } from "@/hooks/useReinicios";
 
+import { FalhaPareamento, gerarCodigoPareamento, lerCodigoAtual, numeroPareamento } from "@/lib/codigoPareamento";
 import { registrarEventoInstancia } from "@/lib/historicoInstancia";
 import { FaseReinicio } from "@/lib/reinicioInstancia";
 import { useManageInstance } from "@/lib/queries/instance/manageInstance";
+import { acoesPareamento } from "@/lib/queries/instance/pareamento";
 import { getToken, TOKEN_ID } from "@/lib/queries/token";
 
 function StatCard({ icon: Icon, label, value }: { icon: typeof CircleUser; label: string; value: string }) {
@@ -40,6 +42,7 @@ function DashboardInstance() {
   const numberFormatter = new Intl.NumberFormat(i18n.language);
   const [qrCode, setQRCode] = useState<string | null>(null);
   const [pairingCode, setPairingCode] = useState("");
+  const [erroConexao, setErroConexao] = useState("");
   const [connecting, setConnecting] = useState(false);
   const [busy, setBusy] = useState<"restart" | "logout" | null>(null);
   const token = getToken(TOKEN_ID.TOKEN);
@@ -81,6 +84,32 @@ function DashboardInstance() {
     }
   }, [isOpen]);
 
+  // O código troca a cada 45 s e o anterior deixa de valer: mantém na tela o que está em vigor.
+  const temCodigo = !!pairingCode;
+  useEffect(() => {
+    if (!temCodigo || !instance) return;
+    const acoes = acoesPareamento(instance);
+    let ativo = true;
+    const timer = setInterval(async () => {
+      try {
+        const atual = await lerCodigoAtual(acoes);
+        if (!ativo) return;
+        if (atual) {
+          setPairingCode(atual);
+        } else if ((await acoes.estado()) === "close" && ativo) {
+          setPairingCode("");
+          setErroConexao(t("instance.dashboard.pairing.expired"));
+        }
+      } catch (error) {
+        console.error("Error:", (error as Error)?.message);
+      }
+    }, 4000);
+    return () => {
+      ativo = false;
+      clearInterval(timer);
+    };
+  }, [temCodigo, instance?.id]);
+
   // Reconexão: quando o reinício vira "Conectado", grava o evento "conexao" no histórico.
   const faseAnterior = useRef<FaseReinicio | null>(null);
   useEffect(() => {
@@ -98,16 +127,17 @@ function DashboardInstance() {
       setConnecting(true);
       setQRCode(null);
       setPairingCode("");
+      setErroConexao("");
 
       if (usePairingCode) {
-        const data = await connect({ instanceName: instance.name, token, number: instance.number });
-        setPairingCode(data.pairingCode);
+        setPairingCode(await gerarCodigoPareamento(acoesPareamento(instance), numeroPareamento(instance), pairingCode));
       } else {
         const data = await connect({ instanceName: instance.name, token });
         setQRCode(data.code);
       }
     } catch (error) {
       console.error("Error:", (error as Error)?.message);
+      if (usePairingCode) setErroConexao(t(`instance.dashboard.pairing.error.${error instanceof FalhaPareamento ? error.motivo : "geral"}`));
     } finally {
       setConnecting(false);
     }
@@ -157,7 +187,8 @@ function DashboardInstance() {
     return <LoadingSpinner />;
   }
 
-  const steps = [t("instance.dashboard.steps.1"), t("instance.dashboard.steps.2"), t("instance.dashboard.steps.3"), t("instance.dashboard.steps.4")];
+  const steps = [t("instance.dashboard.steps.1"), t("instance.dashboard.steps.2"), t("instance.dashboard.steps.3"), t(pairingCode ? "instance.dashboard.pairing.step4" : "instance.dashboard.steps.4")];
+  if (pairingCode) steps.push(t("instance.dashboard.pairing.step5"));
 
   return (
     <div className="space-y-6">
@@ -258,13 +289,24 @@ function DashboardInstance() {
                   )}
                   {!connecting && pairingCode && (
                     <div className="text-center">
-                      <p className="text-sm font-medium">{t("instance.dashboard.button.pairingCode.title")}</p>
-                      <p className="mt-2 text-3xl font-bold tracking-widest">
-                        {pairingCode.substring(0, 4)}-{pairingCode.substring(4, 8)}
-                      </p>
+                      <p className="text-sm font-medium">{t("instance.dashboard.pairing.title")}</p>
+                      <div className="mt-4 flex items-center justify-center gap-1" aria-label={pairingCode}>
+                        {pairingCode.split("").map((letra, index) => (
+                          <span key={index} className="contents">
+                            {index === 4 && <span className="px-0.5 text-xl font-bold">-</span>}
+                            <span className="flex h-11 w-8 items-center justify-center rounded-md border border-neutral-300 text-xl font-bold">{letra}</span>
+                          </span>
+                        ))}
+                      </div>
+                      <p className="mt-4 text-xs text-neutral-500">{t("instance.dashboard.pairing.hint")}</p>
                     </div>
                   )}
-                  {!connecting && !qrCode && !pairingCode && (
+                  {!connecting && erroConexao && !qrCode && !pairingCode && (
+                    <p role="alert" className="max-w-xs text-center text-sm font-medium text-red-600">
+                      {erroConexao}
+                    </p>
+                  )}
+                  {!connecting && !erroConexao && !qrCode && !pairingCode && (
                     <div className="flex flex-col items-center gap-2 text-neutral-400">
                       <QrCode size={64} strokeWidth={1.2} />
                       <p className="text-center text-xs">{t("instance.dashboard.qrPlaceholder")}</p>
