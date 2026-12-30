@@ -50,6 +50,14 @@ export function numeroPareamento(instancia: { number?: string | null; ownerJid?:
   return mesmo ? conta : cadastro;
 }
 
+/** Telefone como o WhatsApp mostra: +55 47 99999-1234. Usa o do cadastro (com o 9); sem ele, o da conta. */
+export function telefoneInternacional(instancia: { number?: string | null; ownerJid?: string | null }): string | null {
+  const d = comDdi(soDigitosDoNumero(instancia.number)) ?? comDdi(soDigitosDoNumero(instancia.ownerJid));
+  if (!d) return null;
+  if (!d.startsWith("55") || d.length > 13) return `+${d}`;
+  return `+55 ${d.slice(2, 4)} ${d.slice(4, -4)}-${d.slice(-4)}`;
+}
+
 const TENTATIVAS_FECHAR = 8;
 const TENTATIVAS_CODIGO = 14;
 

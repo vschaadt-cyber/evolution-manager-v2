@@ -135,10 +135,24 @@
       "qrExpires": "O QR Code expira em cerca de 1 minuto. Se expirar, gere outro.",
       "qrPlaceholder": "Clique em “Gerar QR Code” para conectar",
       "pairing": {
-        "title": "Digite este código no celular",
+        "title": "Insira o código no seu celular",
+        "account": "Conectando a conta do WhatsApp",
+        "useQr": "Conectar com o QR code",
         "hint": "O código troca sozinho a cada 45 segundos. Vale sempre o que está na tela.",
-        "step4": "Toque em Conectar com número de telefone",
-        "step5": "Digite no celular o código ao lado",
+        "steps": {
+          "open": "Abra o",
+          "onPhone": "no seu celular.",
+          "tap": "Toque em",
+          "more": "Mais opções",
+          "android": "no Android ou em",
+          "settings": "Configurações",
+          "iphone": "no iPhone.",
+          "devices": "Dispositivos conectados",
+          "then": "e, em seguida, em",
+          "link": "Conectar dispositivo",
+          "byPhone": "Conectar com número de telefone",
+          "enter": "e insira o código exibido no seu celular."
+        },
         "expired": "O código expirou. Clique em “Gerar Código de Pareamento” para gerar outro.",
         "error": {
           "semNumero": "Este número está sem telefone no cadastro. Use o QR Code.",

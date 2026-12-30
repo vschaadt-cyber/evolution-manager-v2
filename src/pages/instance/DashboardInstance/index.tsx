@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import QRCode from "react-qr-code";
 
+import { ConexaoPorCodigo } from "@/components/conexao-por-codigo";
 import { InstancePhone } from "@/components/instance-phone";
 import { InstanceStatus } from "@/components/instance-status";
 import { InstanceToken } from "@/components/instance-token";
@@ -16,7 +17,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useInstance } from "@/contexts/InstanceContext";
 import { useReinicios } from "@/hooks/useReinicios";
 
-import { FalhaPareamento, gerarCodigoPareamento, lerCodigoAtual, numeroPareamento } from "@/lib/codigoPareamento";
+import { FalhaPareamento, gerarCodigoPareamento, lerCodigoAtual, numeroPareamento, telefoneInternacional } from "@/lib/codigoPareamento";
 import { registrarEventoInstancia } from "@/lib/historicoInstancia";
 import { FaseReinicio } from "@/lib/reinicioInstancia";
 import { useManageInstance } from "@/lib/queries/instance/manageInstance";
@@ -187,8 +188,8 @@ function DashboardInstance() {
     return <LoadingSpinner />;
   }
 
-  const steps = [t("instance.dashboard.steps.1"), t("instance.dashboard.steps.2"), t("instance.dashboard.steps.3"), t(pairingCode ? "instance.dashboard.pairing.step4" : "instance.dashboard.steps.4")];
-  if (pairingCode) steps.push(t("instance.dashboard.pairing.step5"));
+  const steps = [t("instance.dashboard.steps.1"), t("instance.dashboard.steps.2"), t("instance.dashboard.steps.3"), t("instance.dashboard.steps.4")];
+  const mostrandoCodigo = !isOpen && !connecting && !!pairingCode;
 
   return (
     <div className="space-y-6">
@@ -245,12 +246,16 @@ function DashboardInstance() {
         </Card>
 
         <Card className="min-w-0 lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="text-base">{t("instance.dashboard.connection")}</CardTitle>
-            <CardDescription>{isOpen ? t("instance.dashboard.connectedDescription") : t("instance.dashboard.alert")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isOpen ? (
+          {!mostrandoCodigo && (
+            <CardHeader>
+              <CardTitle className="text-base">{t("instance.dashboard.connection")}</CardTitle>
+              <CardDescription>{isOpen ? t("instance.dashboard.connectedDescription") : t("instance.dashboard.alert")}</CardDescription>
+            </CardHeader>
+          )}
+          <CardContent className={mostrandoCodigo ? "pt-6" : undefined}>
+            {mostrandoCodigo ? (
+              <ConexaoPorCodigo codigo={pairingCode} telefone={telefoneInternacional(instance)} onUsarQr={() => handleConnect(false)} />
+            ) : isOpen ? (
               <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-10 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
                   <Smartphone size={24} />
@@ -286,20 +291,6 @@ function DashboardInstance() {
                       <QRCode value={qrCode} size={224} bgColor="#ffffff" fgColor="#000000" />
                       <p className="text-center text-xs text-neutral-500">{t("instance.dashboard.qrExpires")}</p>
                     </>
-                  )}
-                  {!connecting && pairingCode && (
-                    <div className="text-center">
-                      <p className="text-sm font-medium">{t("instance.dashboard.pairing.title")}</p>
-                      <div className="mt-4 flex items-center justify-center gap-1" aria-label={pairingCode}>
-                        {pairingCode.split("").map((letra, index) => (
-                          <span key={index} className="contents">
-                            {index === 4 && <span className="px-0.5 text-xl font-bold">-</span>}
-                            <span className="flex h-11 w-8 items-center justify-center rounded-md border border-neutral-300 text-xl font-bold">{letra}</span>
-                          </span>
-                        ))}
-                      </div>
-                      <p className="mt-4 text-xs text-neutral-500">{t("instance.dashboard.pairing.hint")}</p>
-                    </div>
                   )}
                   {!connecting && erroConexao && !qrCode && !pairingCode && (
                     <p role="alert" className="max-w-xs text-center text-sm font-medium text-red-600">
